@@ -1,3 +1,9 @@
 .env
 .env.*
 !.env.example
+
+# workflow output and local scratch
+out/
+probe.txt
+__pycache__/
+*.pyc
