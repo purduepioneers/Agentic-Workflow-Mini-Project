@@ -6,7 +6,8 @@ validate, set statuses and stop at gates. Each owner replaces the marked TODO.
 
 | File | Owner | What to replace |
 |---|---|---|
-| `agents/agent1.py` | Neil | `fetch()`: real OECD call (being wired in now), then the LLM step that turns the prompt into countries, indicators and years |
+| `agents/agent1.py` | Neil | Finds a dataset with the LLM and web search, downloads it, computes KPIs in code. Prompts are in `prompts/` and are yours to edit |
+| `agents/llm.py` | Rubs | LLM client (Anthropic by default, OpenAI optional). Key and model come from `.env` |
 | `agents/agent2.py` | Soham, Monish | PDF works. Arthi's `taste.md` sets colours (`primary: #CEB888`, `accent:`, `text:`) |
 | `agents/agent3.py` | Emmanuel | Works. Needs the Gmail test account and app password in `.env` |
 | `agents/db.py` | Rubs | Shared helper. Change it only through a PR everyone sees |
@@ -29,6 +30,18 @@ terminal. The Vercel page has no approve button yet.
 Real Supabase needs `SUPABASE_URL` and `SUPABASE_SECRET_KEY` in `.env`. For delivery set
 `TEST_INBOXES` (and `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` to really send).
 Without SMTP settings Agent 3 prints a dry run. PDFs land in `out/` (git ignored).
+
+## Agent 1 in llm mode
+
+1. SEARCH: the LLM, with web search, proposes one public dataset and why (`prompts/agent1_find_dataset.md`).
+2. FETCH: code downloads it. If the link is a login page (Kaggle), the run fails and prints the exact
+   file name to save the CSV under in `data/`. Save it there and rerun with `--query-id <id>`.
+3. CHOOSE: the LLM sees column names and 5 sample rows and picks KPIs from a short menu (`prompts/agent1_kpi_spec.md`).
+4. COMPUTE: code runs those operations on the real rows. The LLM never calculates a number.
+At Gate 1 you see the source, the reason, the license and the KPIs. A reject comment steers the next search.
+
+Needs `LLM_API_KEY` in `.env` (optional `LLM_PROVIDER`, `LLM_MODEL`). Default model: Claude Haiku 4.5. The Anthropic organization must have web search enabled in the Console. `AGENT1_MODE=stub` (or `--local`) is the offline demo
+with synthetic G7 data. The `data/` folder is git ignored: the dataset license may not allow redistribution.
 
 ## Rules the code enforces
 
@@ -59,5 +72,6 @@ Columns the code uses:
 
 - A rerun replaces the previous attempt's rows. Keeping history needs an `attempt` column.
 - `pdf_url` points at a file on the machine running the worker. Supabase Storage is the next step.
-- Agents are stubs. KPIs are labelled synthetic and must not appear as real data.
-- No LLM calls yet. Prompts belong in `/prompts`, called from inside `fetch()` and `render()`.
+- The LLM calls are untested against the live API until someone runs them with a real key. Expect a fix cycle.
+- Agent 1 reads CSV only. Archives, Excel files and login pages need the manual download step.
+- Stub mode KPIs are labelled synthetic and must not appear as real data.

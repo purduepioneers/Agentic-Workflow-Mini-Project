@@ -36,6 +36,7 @@ def finish_edit(store, query_id):
 class FlowTests(unittest.TestCase):
     def setUp(self):
         os.environ["TEST_INBOXES"] = "test@example.com"
+        os.environ["AGENT1_MODE"] = "stub"  # offline synthetic data, no LLM
         os.environ.pop("SMTP_HOST", None)
         self.store = MemoryStore()
         self.store.insert("queries", {"query_id": QID, "prompt": "G7 GDP growth", "status": "pending"})

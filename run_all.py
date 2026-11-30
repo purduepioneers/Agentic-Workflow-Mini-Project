@@ -17,6 +17,7 @@ the next agent starts, and 2 rejects at a gate stop the run and report.
 from __future__ import annotations
 
 import argparse
+import os
 import time
 import uuid
 
@@ -132,6 +133,17 @@ def cli_decide(store, query_id, gate):
     label = "KPIs from Agent 1" if gate == 1 else "the presentation from Agent 2"
     print(f"\n=== Gate {gate}: review {label} ===")
     if gate == 1:
+        for r in store.select("raw_data", query_id=query_id):
+            prop = (r.get("payload") or {}).get("proposal")
+            if prop:
+                print(f"  Source:   {prop['name']}  {prop['source_url']}")
+                print(f"  Why:      {prop['why']}")
+                print(f"  License:  {prop['license']}")
+                print(f"  Origin:   {prop['provenance']}")
+                print(f"  Rows:     {r['payload'].get('rows')}")
+                for reason in r["payload"].get("skipped_kpis") or []:
+                    print(f"  Skipped KPI: {reason}")
+                break
         for k in store.select("kpis", query_id=query_id):
             print(f"  {k['name']}: {k['value']} {k.get('unit', '')}  [{k.get('source', '')}]")
     else:
@@ -195,6 +207,8 @@ def main():
     if not (args.query or args.query_id or args.watch):
         p.error("give --watch, --query or --query-id")
 
+    if args.local:
+        os.environ.setdefault("AGENT1_MODE", "stub")  # offline demo, synthetic data
     store = MemoryStore() if args.local else connect()
     if args.watch:
         try:

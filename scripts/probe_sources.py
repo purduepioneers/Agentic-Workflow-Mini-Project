@@ -79,7 +79,7 @@ def dimensions(agency: str, flow: str, version: str) -> list[str]:
         except urllib.error.HTTPError:
             continue
         dims = [(int(el.get("position") or 0), el.get("id"))
-                for el in root.iter() if local(el.tag) == "Dimension"]
+                for el in root.iter() if local(el.tag) == "Dimension" and el.get("id")]
         if dims:
             return [d for _, d in sorted(dims)]
     return []

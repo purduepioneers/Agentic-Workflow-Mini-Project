@@ -7,3 +7,4 @@ out/
 probe.txt
 __pycache__/
 *.pyc
+data/
